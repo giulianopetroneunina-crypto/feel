@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Feel</title>
+
+<style>
+:root {
+  --bg-dark: #0a0e1a;
+  --bg-card: #141824;
+  --bg-card-hover: #1a1f2e;
+  --accent: #d4af37;
+  --accent-dim: #a68a2a;
+  --text: #f2f2f2;
+  --text-dim: #9ca3af;
+  --shadow: rgba(0,0,0,0.4);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at 50% 20%, rgba(212,175,55,0.08), transparent 60%),
+              linear-gradient(180deg, #0a0e1a 0%, #141824 100%);
+  z-index: -1;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  padding: 24px 20px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.screen.active {
+  display: flex;
+  opacity: 1;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 40px;
+  margin-top: 20px;
+}
+
+.logo {
+  font-size: 42px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, var(--accent), #f4e4a9);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.profiles {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px var(--shadow);
+}
+
+.profile:active {
+  transform: scale(0.98);
+  background: var(--bg-card-hover);
+}
+
+.profile img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  border: 2px solid var(--accent);
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.profile-desc {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.question-container {
+  max-width: 500px;
+  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 32px;
+  justify-content: center;
+}
+
+.progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  transition: all 0.3s ease;
+}
+
+.progress-dot.active {
+  background: var(--accent);
+  width: 24px;
+  border-radius: 4px;
+}
+
+.question-text {
+  font-size: 24px;
+  font-weight: 500;
+  text-align: center;
+  margin-bottom: 32px;
+  line-height: 1.4;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.answer {
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border-radius: 14px;
+  text-align: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.answer:active {
+  transform: scale(0.98);
+  background: var(--bg-card-hover);
+  border-color: var(--accent);
+}
+
+.latin-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.latin-text {
+  font-size: 22px;
+  font-style: italic;
+  line-height: 1.6;
+  max-width: 500px;
+  color: var(--accent);
+  animation: fadeInScale 0.6s ease;
+  margin-bottom: 24px;
+}
+
+.latin-translation {
+  font-size: 16px;
+  color: var(--text-dim);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.latin-context {
+  font-size: 15px;
+  color: var(--text);
+  line-height: 1.6;
+  margin-bottom: 32px;
+  max-width: 500px;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.analysis-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  text-align: center;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.analysis-icon {
+  font-size: 48px;
+  margin-bottom: 24px;
+  opacity: 0.9;
+}
+
+.analysis-text {
+  font-size: 18px;
+  line-height: 1.7;
+  margin-bottom: 32px;
+  color: var(--text);
+}
+
+.btn {
+  padding: 16px 32px;
+  background: var(--accent);
+  color: #0a0e1a;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(212,175,55,0.3);
+}
+
+.btn:active {
+  transform: scale(0.96);
+  background: var(--accent-dim);
+}
+
+@media (min-width: 768px) {
+  .profiles {
+    flex-direction: row;
+    justify-content: center;
+  }
+  
+  .profile {
+    flex-direction: column;
+    text-align: center;
+    width: 140px;
+  }
+  
+  .profile img {
+    width: 80px;
+    height: 80px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="screen active" id="screenProfiles">
+  <div class="header">
+    <div class="logo">Feel</div>
+    <div class="subtitle">Come stai oggi?</div>
+  </div>
+  
+  <div class="profiles">
+    <div class="profile" data-name="Giuliano">
+      <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/df135828-8514-42b9-ab4b-cf5d5e64bfa7" alt="Giuliano Petrone">
+      <div class="profile-info">
+        <div class="profile-name">Giuliano Petrone</div>
+        <div class="profile-desc">Inizia il check-in</div>
+      </div>
+    </div>
+
+    <div class="profile" data-name="Matteo">
+      <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/f332c86c-dc00-4603-b1cf-6ef823d7bec8" alt="Matteo Granata">
+      <div class="profile-info">
+        <div class="profile-name">Matteo Granata</div>
+        <div class="profile-desc">Inizia il check-in</div>
+      </div>
+    </div>
+
+    <div class="profile" data-name="Giulio">
+      <img src="https://agi-prod-file-upload-public-main-use1.s3.amazonaws.com/1892b8b1-3dc6-4b8b-a175-9efb0021b487" alt="Giulio D'Angelo">
+      <div class="profile-info">
+        <div class="profile-name">Giulio D'Angelo</div>
+        <div class="profile-desc">Inizia il check-in</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="screenQuiz">
+  <div class="question-container">
+    <div class="progress" id="progress"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="answers" id="answers"></div>
+  </div>
+</div>
+
+<div class="screen" id="screenLatin">
+  <div class="latin-container">
+    <div class="latin-text" id="latinText"></div>
+    <div class="latin-translation" id="latinTranslation"></div>
+    <div class="latin-context" id="latinContext"></div>
+    <button class="btn" onclick="showAnalysis()">Avanti</button>
+  </div>
+</div>
+
+<div class="screen" id="screenAnalysis">
+  <div class="analysis-container">
+    <div class="analysis-icon">✨</div>
+    <div class="analysis-text" id="analysisText"></div>
+    <button class="btn" onclick="restart()">Ricomincia</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  "Quando pensi alla giornata di oggi, come la vivi?",
+  "In questi ultimi giorni, la tua testa è stata più:",
+  "Se ti fermi un attimo adesso, che cosa senti soprattutto?",
+  "In questo periodo, cosa ti sta spingendo ad andare avanti?",
+  "Come descriveresti il tuo rapporto con il tempo ultimamente?",
+  "Quando sei da solo, di solito ti ritrovi a:",
+  "In questo momento, cosa ti pesa di più?",
+  "Se dovessi essere sincero, oggi come ti senti?",
+  "Se qualcuno ti osservasse in questo periodo, cosa direbbe di te?",
+  "Come definiresti la tua energia in questo momento?",
+  "Negli ultimi giorni, ti sei sentito più:",
+  "Quando guardi al futuro prossimo, provi soprattutto:",
+  "La mattina quando ti svegli, il primo pensiero è:",
+  "Rispetto a un mese fa, ti senti:",
+  "Quello che desideri di più in questo momento è:",
+  "Se potessi cambiare qualcosa di oggi, sarebbe:",
+  "La tua mente ultimamente è:",
+  "Quando le cose si complicano, tu:",
+  "Il tuo corpo ultimamente ti sta dicendo:",
+  "In fondo, quello che cerchi davvero è:"
+];
+
+const answersPool = [
+  ["una salita continua","un percorso che ha senso","una fuga da qualcosa","un dovere da portare avanti"],
+  ["confusa e rumorosa","lucida ma stanca","esausta","sulla difensiva"],
+  ["tensione nel corpo","un vuoto dentro","determinazione ferma","attesa e sospensione"],
+  ["pura inerzia","scelta consapevole","abitudine consolidata","resistenza ostinata"],
+  ["sono sempre in ritardo","è tutto sospeso","siamo allineati","mi sfugge continuamente"],
+  ["perdermi nei pensieri","elaborare strategie","rivivere ricordi","non pensare a niente"],
+  ["le aspettative degli altri","la lentezza dei risultati","me stesso e i miei limiti","l'incertezza del futuro"],
+  ["in cammino verso qualcosa","fragile e inerme","vigile e attento","provato e stanco"],
+  ["concentrato e focalizzato","teso e nervoso","cauto e diffidente","instabile emotivamente"],
+  ["bassa ma costante","altalenante","in crescita","trattenuta e compressa"],
+  ["perso e confuso","lucido ma pesante","motivato","indifferente"],
+  ["speranza","ansia","curiosità","niente di particolare"],
+  ["positivo","pesante","neutro","di fuga"],
+  ["uguale","migliore","peggiore","diverso ma non so come"],
+  ["chiarezza","riposo","connessione","libertà"],
+  ["il ritmo","le persone intorno","le priorità","me stesso"],
+  ["un turbine","nebbiosa","acuta e attiva","spenta"],
+  ["reagisci d'impulso","ti blocchi","respiri e valuti","vai avanti comunque"],
+  ["rallenta","riposati","stai esagerando","continua così"],
+  ["pace interiore","risultati concreti","essere capito","ricominciare da capo"]
+];
+
+const latinQuotes = [
+  {
+    quote: "Sustine et abstine. – Epitteto",
+    translation: "Sopporta e astieniti.",
+    context: nome => `${nome}, oggi ti viene chiesto di reggere senza reagire d'impulso. La forza non è sempre nel fare, a volte è nel resistere.`
+  },
+  {
+    quote: "Non quia difficilia sunt non audemus, sed quia non audemus difficilia sunt. – Seneca",
+    translation: "Non è perché le cose sono difficili che non osiamo, ma è perché non osiamo che sono difficili.",
+    context: nome => `${nome}, quello che ti blocca non è l'ostacolo, ma l'idea che tu ne hai. Il primo passo cambia tutto.`
+  },
+  {
+    quote: "Faber est suae quisque fortunae. – Appio Claudio",
+    translation: "Ciascuno è artefice della propria sorte.",
+    context: nome => `${nome}, non sei vittima delle circostanze. Ogni scelta che fai, anche piccola, ti costruisce.`
+  },
+  {
+    quote: "Per aspera ad astra.",
+    translation: "Attraverso le asperità fino alle stelle.",
+    context: nome => `${nome}, la fatica che stai facendo non è inutile. Ti sta portando più in alto di quanto pensi.`
+  },
+  {
+    quote: "Vincit qui se vincit. – Seneca",
+    translation: "Vince chi vince se stesso.",
+    context: nome => `${nome}, la vera battaglia non è fuori, è dentro. E tu stai combattendo, anche quando non te ne accorgi.`
+  },
+  {
+    quote: "Tempus fugit.",
+    translation: "Il tempo fugge.",
+    context: nome => `${nome}, senti che il tempo scorre veloce. Non è un invito all'ansia, ma a scegliere con cura dove metterti.`
+  },
+  {
+    quote: "Nil sine magno vita labore dedit mortalibus. – Orazio",
+    translation: "La vita non ha dato nulla ai mortali senza grande fatica.",
+    context: nome => `${nome}, quello che stai conquistando ha un peso perché lo stai pagando con impegno vero.`
+  },
+  {
+    quote: "Fortes fortuna adiuvat.",
+    translation: "La fortuna aiuta gli audaci.",
+    context: nome => `${nome}, non si tratta di essere spericolati, ma di osare quando hai paura. La fortuna premia chi si muove.`
+  },
+  {
+    quote: "Audi, vide, tace.",
+    translation: "Ascolta, osserva, taci.",
+    context: nome => `${nome}, oggi non devi per forza parlare. A volte la saggezza è nel saper ascoltare e guardare.`
+  },
+  {
+    quote: "Dum spiro, spero.",
+    translation: "Finché respiro, spero.",
+    context: nome => `${nome}, finché sei qui, finché provi, c'è sempre possibilità. Non è ottimismo ingenuo, è realismo.`
+  },
+  {
+    quote: "Homo faber fortunae suae.",
+    translation: "L'uomo è artefice della propria fortuna.",
+    context: nome => `${nome}, anche quando sembra che tutto sia già scritto, tu hai ancora voce in capitolo.`
+  },
+  {
+    quote: "Carpe diem, quam minimum credula postero. – Orazio",
+    translation: "Cogli l'attimo, confidando il meno possibile nel domani.",
+    context: nome => `${nome}, non è un invito alla leggerezza, ma a non rimandare ciò che puoi fare oggi per te stesso.`
+  },
+  {
+    quote: "Gutta cavat lapidem.",
+    translation: "La goccia scava la pietra.",
+    context: nome => `${nome}, quello che fai ogni giorno, anche se sembra poco, ha un effetto cumulativo. La costanza vince.`
+  },
+  {
+    quote: "Amor vincit omnia.",
+    translation: "L'amore vince tutto.",
+    context: nome => `${nome}, non solo l'amore romantico: anche la cura per te stesso, per quello che fai, cambia le cose.`
+  },
+  {
+    quote: "Festina lente.",
+    translation: "Affrettati lentamente.",
+    context: nome => `${nome}, puoi andare veloce senza correre a caso. La direzione conta più della velocità.`
+  },
+  {
+    quote: "Nihil difficile volenti.",
+    translation: "Nulla è difficile per chi vuole.",
+    context: nome => `${nome}, non significa che tutto sia facile, ma che la volontà trasforma gli ostacoli in passaggi.`
+  },
+  {
+    quote: "In silentio res crescunt.",
+    translation: "Nel silenzio le cose crescono.",
+    context: nome => `${nome}, non tutto va mostrato subito. Alcuni processi hanno bisogno di tempo nascosto per maturare.`
+  },
+  {
+    quote: "Possunt quia posse videntur.",
+    translation: "Possono perché credono di potere.",
+    context: nome => `${nome}, non è autoinganno: è che la fiducia sblocca risorse che la paura tiene ferme.`
+  },
+  {
+    quote: "Vita somnium breve.",
+    translation: "La vita è un breve sogno.",
+    context: nome => `${nome}, non è pessimismo, è prospettiva. Ti ricorda di non prendere tutto troppo sul serio.`
+  },
+  {
+    quote: "Aliis inserviendo consumor.",
+    translation: "Mi consumo servendo gli altri.",
+    context: nome => `${nome}, se ti riconosci in questa frase, forse è il momento di chiederti: chi serve te?`
+  },
+  {
+    quote: "Veritas liberabit vos.",
+    translation: "La verità vi renderà liberi.",
+    context: nome => `${nome}, dire le cose come stanno, anche solo a te stesso, è il primo passo per non restare bloccato.`
+  },
+  {
+    quote: "Omnia mutantur, nihil interit.",
+    translation: "Tutto cambia, nulla perisce.",
+    context: nome => `${nome}, quello che stai vivendo si trasformerà. Niente resta uguale, nemmeno il dolore.`
+  },
+  {
+    quote: "Non omnis moriar.",
+    translation: "Non morirò del tutto.",
+    context: nome => `${nome}, quello che costruisci, quello che sei, lascia traccia. Più di quanto immagini.`
+  },
+  {
+    quote: "Noli timere.",
+    translation: "Non temere.",
+    context: nome => `${nome}, la paura è normale, ma non deve guidarti. Puoi sentirla e andare avanti lo stesso.`
+  },
+  {
+    quote: "In medio stat virtus.",
+    translation: "La virtù sta nel mezzo.",
+    context: nome => `${nome}, non serve essere estremi. L'equilibrio è più difficile, ma più solido.`
+  },
+  {
+    quote: "Mens agitat molem.",
+    translation: "La mente muove la massa.",
+    context: nome => `${nome}, è la tua testa che decide se una cosa è insormontabile o meno. Cambia il pensiero, cambia il peso.`
+  },
+  {
+    quote: "Ex nihilo nihil fit.",
+    translation: "Dal nulla non nasce nulla.",
+    context: nome => `${nome}, quello che hai oggi viene da scelte passate. Quello che farai oggi costruirà il domani.`
+  },
+  {
+    quote: "Repetita iuvant.",
+    translation: "Le cose ripetute giovano.",
+    context: nome => `${nome}, non sottovalutare la routine sana. Quello che ripeti ti plasma, nel bene e nel male.`
+  },
+  {
+    quote: "Omnia tempus habent.",
+    translation: "Tutte le cose hanno il loro tempo.",
+    context: nome => `${nome}, non sei in ritardo. Sei nel tuo tempo. Fidati del processo, anche se non lo vedi.`
+  },
+  {
+    quote: "Cor ad cor loquitur.",
+    translation: "Il cuore parla al cuore.",
+    context: nome => `${nome}, le parole a volte non bastano. Ma la presenza autentica arriva sempre.`
+  },
+  {
+    quote: "Luceo non uro.",
+    translation: "Illumino, non brucio.",
+    context: nome => `${nome}, puoi dare luce senza consumarti. La generosità non deve essere autodistruzione.`
+  }
+];
+
+const analysisTexts = [
+  nome => `${nome}, fratello, lo so che sei stanco. Lo vedo. Ma sai cosa? Sei ancora qui. Ancora in piedi. E quella non è debolezza, è una forza che non tutti hanno. Non stai correndo come un pazzo, ma stai andando avanti. E a volte, credimi, è proprio questo che serve. Non la velocità, ma la presenza. Tu ci sei. E conta più di quanto pensi.`,
+  
+  nome => `${nome}, ascoltami bene. So che ti sembra di tenere insieme tutto con il nastro adesivo, tipo quei vecchi videogame dove devi mantenere in aria dieci palle contemporaneamente. E sì, costa. Costa tanto. Ma vuoi sapere la verità? Il fatto che tu stia ancora gestendo tutto questo, che tu non abbia mollato, che ogni mattina ti alzi e ci riprovi... fratello, questa è la definizione di forza. Non quella dei film, quella vera.`,
+  
+  nome => `${nome}, amico mio, non cerchi l'entusiasmo da Instagram oggi, vero? Non cerchi quella roba finta, quelle frasi motivazionali del tipo "distruggi i tuoi obiettivi". Tu cerchi continuità. Cerchi di restare solido. E sai perché è una scelta intelligente? Perché l'entusiasmo è fuoco di paglia, la continuità costruisce imperi. Tu stai costruendo qualcosa che durerà. Fidati.`,
+  
+  nome => `${nome}, ti senti teso? Bene. Quella tensione non è il nemico. È energia pura che sta aspettando solo che tu le dica dove andare. È come avere un motore acceso: devi solo decidere la direzione. E il fatto che tu la senta significa che sei vivo, che sei pronto. Ora devi solo scegliere dove puntare. E so che lo farai, perché ti conosco.`,
+  
+  nome => `${nome}, lo so che ti stai proteggendo. Ti vedo costruire quel muro, mattone dopo mattone. E sai una cosa? Non c'è niente di male. A volte difendersi è l'unica cosa che puoi fare per restare in piedi. Ma ricordati: quando avrai finito di proteggerti, quando il momento sarà quello giusto, potrai abbassare quel muro e tornare a esprimerti. Questo è solo un passaggio, non chi sei.`,
+  
+  nome => `${nome}, fratello, ti senti fuori fuoco. Lo capisco. È come guardare il mondo attraverso un vetro appannato. Ma sai qual è la cosa potente? Che anche se non vedi tutto perfettamente, sai esattamente dove NON vuoi tornare. E quella bussola interna, quella chiarezza su cosa evitare, vale oro. Perché significa che stai imparando, che stai crescendo. E il resto... il resto si aggiusterà.`,
+  
+  nome => `${nome}, amico mio, ti muovi piano. Lo so. Non sei quello che corre sgomitando. Ma vuoi sapere un segreto? Anche il passo più corto, se continui a farlo, ti porta lontano. Lontanissimo. Ho visto persone correre velocissimo e poi crollare. E ho visto persone come te, che vanno avanti un passo alla volta, arrivare dove gli altri nemmeno osavano sognare. Tu sei quello che arriva. Fidati di me.`,
+  
+  nome => `${nome}, le domande che ti fai sono dure. Lo so. Sono quelle domande che bruciano, quelle che non hanno risposte facili. Ma sai cosa? Il fatto che te le fai, senza urlare, senza drammi, solo con quella voce silenziosa dentro di te... quella è una forma di coraggio che la maggior parte delle persone non avrà mai. Tu stai cercando la verità, anche quando fa male. E questo, fratello, questo ti rende raro.`,
+  
+  nome => `${nome}, ti sembra di fare poco? Amico, sei serio? Guarda quanto stai reggendo. Guarda quante cose tieni insieme mentre ti sembra di fare niente. È come se stessi tenendo su un tetto mentre pensi di fare solo un favore. Tu stai reggendo molto più di quanto vedi. E un giorno ti girerai indietro e dirai: "Porca miseria, come ho fatto?". Oggi sei nel mezzo. Ma ti prometto che ce la stai facendo.`,
+  
+  nome => `${nome}, non ti riconosci del tutto oggi, vero? Questa versione di te sembra diversa, forse più stanca, forse più cinica, forse solo... diversa. Ma sai una cosa bellissima? Che tu stia imparando a stare anche con questa versione. Non la rifiuti, non fingi che non esista. La accetti. E quello, fratello, è crescita pura. Quella che nessuno ti insegna ma che tutti dovremmo imparare.`,
+  
+  nome => `${nome}, sei lucido più che leggero oggi. E lo so che vorresti sentirti più spensierato, più libero. Ma amico, quella lucidità è un regalo. Perché quando sei lucido vedi le cose come sono davvero. Vedi i problemi, sì, ma vedi anche le soluzioni. Vedi i limiti, ma vedi anche le possibilità. Quella lucidità è la tua arma segreta. Usala bene.`,
+  
+  nome => `${nome}, quella stanchezza che ti porti dietro non è arrivata ieri. È antica. È pesante. Ma ascolta: ogni volta che fai una scelta, anche piccola, anche solo alzarti quando vorresti restare a letto, quella stanchezza diventa un po' più leggera. Non sparisce da un giorno all'altro, ma si trasforma. E tu, con ogni passo, la stai trasformando in qualcosa che ti renderà più forte.`,
+  
+  nome => `${nome}, il corpo è teso ma la mente è una lama. Sei più pronto di quanto pensi. È come un arciere con l'arco tirato: sembra tensione, sembra stress, ma in realtà è preparazione. Sei carico, sei vigile, sei pronto a scoccare. E quando lo farai, quando arriverà il momento giusto, colpirai in pieno. Fidati di questa tensione. È energia che aspetta solo il via.`,
+  
+  nome => `${nome}, fratello, lo so che hai la sensazione di arrivare sempre tardi. Che il treno sia già partito, che gli altri siano già avanti. Ma amico mio, sei esattamente dove devi essere per cambiare tutto. Questo punto, questo momento, è il punto di svolta. Non sei in ritardo. Sei al posto giusto al momento giusto. E quello che farai da qui in poi cambierà la traiettoria di tutto.`,
+  
+  nome => `${nome}, ti guardi con quella severità che riservi solo a te stesso. E lo capisco, davvero. Ma prova, solo per un attimo, a guardarti con la stessa curiosità con cui guarderesti un amico. "Chissà cosa farà adesso?" invece di "Non è abbastanza". Quella curiosità, quella gentilezza verso te stesso, potrebbe aprirti porte che la severità tiene chiuse. Provaci. Vedi che succede.`,
+  
+  nome => `${nome}, lo vedo che organizzi tutto. Liste, piani, strutture. E qualcuno potrebbe dire che stai solo controllando. Ma io so la verità: quello che stai facendo è prenderti cura. Stai mettendo ordine nel caos non per dominarlo, ma per sopravvivergli. E questa è cura, amico mio. Cura verso te stesso, verso la tua mente, verso il tuo futuro. È una delle forme più pure di amore.`,
+  
+  nome => `${nome}, ti pesa dire "sto bene" quando non è vero, eh? Quella frasetta automatica che tutti dicono ma tu senti stretta. E quel disagio che provi, quella sensazione di falsità, sai cos'è? È onestà. È la tua anima che dice "No, non fingiamo". E quello, fratello, è un segno di integrità che molti hanno perso. Tu ancora ce l'hai. E conta.`,
+  
+  nome => `${nome}, ti senti sospeso. Come appeso tra due momenti, tra due versioni di te. E lo so che è scomodo, che vorresti avere già capito tutto. Ma amico, quello spazio sospeso? È lo spazio in cui le cose maturano. È il buio della terra prima che spunti il germoglio. Qualcosa sta crescendo dentro di te, anche se non lo vedi ancora. Fidati del processo.`,
+  
+  nome => `${nome}, ti chiedi se quello che fai è abbastanza. Se basta. Se vale. E intanto continui a farlo. Giorno dopo giorno, scelta dopo scelta. E sai cosa? È proprio quello che ti sta costruendo. Non le risposte, non le certezze, ma l'azione costante. Tu sei quello che fa. E fare, ripetutamente, anche nel dubbio, ti sta rendendo la persona che vuoi diventare.`,
+  
+  nome => `${nome}, hai poca voglia di spiegarti oggi. Le parole ti pesano. E qualcuno potrebbe pensare che sei chiuso. Ma io lo so: non sei chiuso, ti stai proteggendo. E c'è una differenza enorme. Proteggersi è sano. È scegliere a chi dare accesso. Non tutti meritano la tua energia, non tutti meritano le tue spiegazioni. E tu lo sai. Bene così.`,
+  
+  nome => `${nome}, ti mancano alcune certezze. Quelle sicurezze che avevi, quelle granitiche, si sono sgretolate. Ma amico mio, anche senza quelle, anche nel dubbio, tu sei ancora qui. Ancora capace di restare. E quella capacità, quella tenacia, vale più di mille certezze. Perché le certezze sono fragili, ma la capacità di restare nonostante tutto... quella è potere puro.`,
+  
+  nome => `${nome}, ti alleni ogni giorno a lasciare andare. Quelle cose che non puoi controllare, quelle situazioni che vorresti cambiare ma non puoi. E fa male. Ogni volta fa male. Ma sai cosa? Ogni volta che lo fai, diventi più libero. Più leggero. Più tuo. È un allenamento durissimo, ma è quello che separa chi rimane bloccato da chi va avanti. E tu stai andando avanti.`,
+  
+  nome => `${nome}, stai imparando a non misurarti solo da quello che produci. E amico, questa è una delle lezioni più difficili. Perché ci hanno insegnato che valiamo solo per quello che facciamo. Ma tu stai capendo che vali per chi sei. Anche nei giorni in cui non combini niente. Anche quando il foglio resta bianco. Tu esisti, e quello basta. Continua a impararlo.`,
+  
+  nome => `${nome}, senti il peso del tempo, eh? Senti che scorre, che corre, che ti sfugge. Ma ascoltami: non ti arrendi all'idea che sia già tutto scritto. E questa, fratello, questa è ribellione. È scegliere di credere che hai ancora voce in capitolo, che puoi ancora cambiare le cose. E finché credi questo, finché ti ribelli al destino già scritto, sei vivo nel senso più pieno del termine.`,
+  
+  nome => `${nome}, ti fa paura fermarti. Lo so. Perché quando ti fermi, senti tutto. E sentire tutto fa paura. Ma amico mio, quella paura è comprensibile. È umana. E il fatto che tu la riconosca, che tu sappia nominarla, è già il primo passo per attraversarla. Non devi per forza fermarti oggi. Ma sappi che quando sarai pronto, quando avrai il coraggio, io sarò qui. E non sarai solo.`,
+  
+  nome => `${nome}, sembri distante agli altri, vero? Come se ti fossi ritirato. Ma io lo vedo chiaro: non ti sei ritirato, stai scegliendo. Stai scegliendo con chi vale davvero la pena avvicinarsi. Chi merita la tua presenza piena, la tua energia, la tua verità. E quella selezione, amico, quella è saggezza. È proteggere il tuo spazio sacro. E non c'è niente di sbagliato in questo.`,
+  
+  nome => `${nome}, sei più resiliente di ieri. Anche se non lo chiameresti così, anche se ti sembra solo che stai sopravvivendo. Ma la resilienza non è una parola da coach motivazionale, è la capacità di piegarsi senza spezzarsi. E tu ti stai piegando, sì, ma non ti spezzi. Ogni tempesta che attraversi ti rende più flessibile, più forte, più impossibile da abbattere.`,
+  
+  nome => `${nome}, ti manca un po' di fiducia. Lo sento. Quella fiducia che avevi prima, quella sicurezza, è offuscata. Ma amico mio, anche senza quella fiducia cieca, tu non hai perso la direzione. Sai ancora dove stai andando. Sai ancora cosa vuoi e cosa non vuoi. E quella bussola interna, anche appannata, è ancora funzionante. Seguila. Ti porterà dove devi andare.`,
+  
+  nome => `${nome}, sei più vero nel silenzio che nelle parole. Quelle frasi fatte, quelle conversazioni di circostanza, ti pesano. Perché tu non funzioni così. Tu sei profondità, verità, autenticità. E quella roba superficiale ti consuma. Quindi stai in silenzio. E in quel silenzio, fratello, sei più te stesso che mai. E va bene così.`,
+  
+  nome => `${nome}, ti sembra di non cambiare. Stesso giro, stesse dinamiche, stessi problemi. Ma amico, guarda bene. A guardare davvero, non reagisci più come prima. Non esplodi più come prima. Non ti perdi più come prima. Stai cambiando. Piano, silenziosamente, ma stai cambiando. E quella è la trasformazione più potente. Quella che nessuno vede finché non è completa.`,
+  
+  nome => `${nome}, fratello mio, non hai bisogno di risposte perfette. Lo so che le cerchi, lo so che vorresti avere tutto chiaro. Ma la vita non funziona così. La vita è confusa, è caotica, è piena di domande senza risposte. Quello di cui hai bisogno è solo prenderti sul serio. Ascoltarti davvero. Rispettare quello che senti. E il resto... il resto si aggiusterà da solo. Fidati di te.`
+];
+
+let userName = "";
+let step = 0;
+let selectedQuestions = [];
+
+document.querySelectorAll(".profile").forEach(p => {
+  p.addEventListener('click', () => {
+    userName = p.dataset.name;
+    startQuiz();
+  });
+});
+
+function startQuiz() {
+  selectedQuestions = shuffle([...questions]).slice(0,5);
+  step = 0;
+  showScreen("screenQuiz");
+  updateProgress();
+  showQuestion();
+}
+
+function updateProgress() {
+  const progress = document.getElementById("progress");
+  progress.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const dot = document.createElement("div");
+    dot.className = "progress-dot" + (i === step ? " active" : "");
+    progress.appendChild(dot);
+  }
+}
+
+function showQuestion() {
+  const q = selectedQuestions[step];
+  document.getElementById("questionText").innerText = q;
+  const answers = document.getElementById("answers");
+  answers.innerHTML = "";
+
+  const originalIndex = questions.indexOf(q);
+  const answersForThisQuestion = answersPool[originalIndex];
+  
+  shuffle([...answersForThisQuestion]).forEach(a => {
+    const div = document.createElement("div");
+    div.className = "answer";
+    div.innerText = a;
+    div.onclick = nextStep;
+    answers.appendChild(div);
+  });
+}
+
+function nextStep() {
+  step++;
+  if (step < 5) {
+    updateProgress();
+    showQuestion();
+  } else {
+    showLatin();
+  }
+}
+
+function showLatin() {
+  const quoteIndex = Math.floor(Math.random() * latinQuotes.length);
+  const latinData = latinQuotes[quoteIndex];
+  
+  document.getElementById("latinText").innerText = latinData.quote;
+  document.getElementById("latinTranslation").innerText = latinData.translation;
+  document.getElementById("latinContext").innerText = latinData.context(userName);
+  
+  showScreen("screenLatin");
+}
+
+function showAnalysis() {
+  const textFn = analysisTexts[Math.floor(Math.random() * analysisTexts.length)];
+  document.getElementById("analysisText").innerText = textFn(userName);
+  showScreen("screenAnalysis");
+}
+
+function restart() {
+  showScreen("screenProfiles");
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function shuffle(arr) {
+  return arr.sort(() => Math.random() - 0.5);
+}
+</script>
+
+</body>
+</html>
